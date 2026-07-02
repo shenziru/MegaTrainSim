@@ -1,0 +1,70 @@
+# MoE-focused workload for Demo 2
+jobs:
+  - job_id: "moe-4096-random"
+    name: "longcat-like-moe-random"
+    job_type: "moe_llm_pretrain"
+    total_params: 1.6e12
+    active_params: 4.8e10
+    tokens_target: 3e13
+    memory_per_device_gb: 120
+    baseline_step_time_sec: 6.0
+    arrival_time: 0
+    priority: 3
+    parallelism:
+      tp: 8
+      pp: 16
+      ep: 64
+      dp: 48
+    communication:
+      allreduce_gb: 200
+      reducescatter_gb: 80
+      allgather_gb: 80
+      alltoall_gb: 350
+      p2p_gb: 80
+      expert_load_skew: 1.5
+
+  - job_id: "moe-4096-samepod"
+    name: "longcat-like-moe-samepod"
+    job_type: "moe_llm_pretrain"
+    total_params: 1.6e12
+    active_params: 4.8e10
+    tokens_target: 3e13
+    memory_per_device_gb: 120
+    baseline_step_time_sec: 6.0
+    arrival_time: 0
+    priority: 3
+    parallelism:
+      tp: 8
+      pp: 16
+      ep: 64
+      dp: 48
+    communication:
+      allreduce_gb: 200
+      reducescatter_gb: 80
+      allgather_gb: 80
+      alltoall_gb: 350
+      p2p_gb: 80
+      expert_load_skew: 1.5
+
+  - job_id: "moe-4096-topo"
+    name: "longcat-like-moe-topo"
+    job_type: "moe_llm_pretrain"
+    total_params: 1.6e12
+    active_params: 4.8e10
+    tokens_target: 3e13
+    memory_per_device_gb: 120
+    baseline_step_time_sec: 6.0
+    arrival_time: 0
+    priority: 3
+    parallelism:
+      tp: 8
+      pp: 16
+      ep: 64
+      dp: 48
+    communication:
+      allreduce_gb: 200
+      reducescatter_gb: 80
+      allgather_gb: 80
+      alltoall_gb: 350
+      p2p_gb: 80
+      expert_load_skew: 1.5

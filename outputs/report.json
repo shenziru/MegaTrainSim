@@ -1,0 +1,122 @@
+{
+  "fifo": {
+    "cluster": {
+      "gpu_total": 21280.0,
+      "gpu_allocated": 0.0,
+      "gpu_allocation_rate": 0.0,
+      "job_completed": 15.0,
+      "job_running": 0.0,
+      "fault_count": 1
+    },
+    "job": {
+      "jct_mean": 384.9805391440938,
+      "jct_p99": 1617.6643333275374,
+      "wait_mean": 0.0,
+      "mfu_mean": 0.9569299548919294,
+      "step_mean": 128.3268463813646,
+      "step_p99": 539.2214444425124,
+      "step_p95": 539.2214444425124
+    },
+    "sched": {
+      "admitted": 15,
+      "rejected": 0,
+      "preempted": 0
+    }
+  },
+  "best_fit": {
+    "cluster": {
+      "gpu_total": 21280.0,
+      "gpu_allocated": 0.0,
+      "gpu_allocation_rate": 0.0,
+      "job_completed": 15.0,
+      "job_running": 0.0,
+      "fault_count": 1
+    },
+    "job": {
+      "jct_mean": 390.0682896287366,
+      "jct_p99": 1617.6643333275374,
+      "wait_mean": 0.0,
+      "mfu_mean": 0.9543198721453545,
+      "step_mean": 130.02276320957887,
+      "step_p99": 539.2214444425124,
+      "step_p95": 539.2214444425124
+    },
+    "sched": {
+      "admitted": 15,
+      "rejected": 0,
+      "preempted": 0
+    }
+  },
+  "topology_aware": {
+    "cluster": {
+      "gpu_total": 21280.0,
+      "gpu_allocated": 0.0,
+      "gpu_allocation_rate": 0.0,
+      "job_completed": 15.0,
+      "job_running": 0.0,
+      "fault_count": 1
+    },
+    "job": {
+      "jct_mean": 381.18095789469226,
+      "jct_p99": 1617.6643333275374,
+      "wait_mean": 0.0,
+      "mfu_mean": 0.9676854598016464,
+      "step_mean": 127.06031929823078,
+      "step_p99": 539.2214444425124,
+      "step_p95": 539.2214444425124
+    },
+    "sched": {
+      "admitted": 15,
+      "rejected": 0,
+      "preempted": 0
+    }
+  },
+  "communication_aware": {
+    "cluster": {
+      "gpu_total": 21280.0,
+      "gpu_allocated": 0.0,
+      "gpu_allocation_rate": 0.0,
+      "job_completed": 15.0,
+      "job_running": 0.0,
+      "fault_count": 1
+    },
+    "job": {
+      "jct_mean": 379.80418266601424,
+      "jct_p99": 1617.6643333275374,
+      "wait_mean": 0.0,
+      "mfu_mean": 0.9700510276765434,
+      "step_mean": 126.60139422200476,
+      "step_p99": 539.2214444425124,
+      "step_p95": 539.2214444425124
+    },
+    "sched": {
+      "admitted": 15,
+      "rejected": 0,
+      "preempted": 0
+    }
+  },
+  "failure_aware": {
+    "cluster": {
+      "gpu_total": 21280.0,
+      "gpu_allocated": 0.0,
+      "gpu_allocation_rate": 0.0,
+      "job_completed": 15.0,
+      "job_running": 0.0,
+      "fault_count": 1
+    },
+    "job": {
+      "jct_mean": 373.3999630115301,
+      "jct_p99": 1617.6643333275374,
+      "wait_mean": 0.0,
+      "mfu_mean": 0.991864624217733,
+      "step_mean": 124.46665433717673,
+      "step_p99": 539.2214444425124,
+      "step_p95": 539.2214444425124
+    },
+    "sched": {
+      "admitted": 15,
+      "rejected": 0,
+      "preempted": 0
+    }
+  }
+}

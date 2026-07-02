@@ -1,0 +1,23 @@
+cluster:
+  pods: 10
+  racks_per_pod: 50
+  nodes_per_rack: 12
+  devices_per_node: 8
+  spare_nodes_per_pod: 2
+  total_devices: 48960
+  failure_rate: 0.0003
+  seed: 42
+
+  # Per-tier bandwidth (GB/s)
+  bandwidth:
+    intra_node: 900
+    intra_rack: 400
+    intra_pod: 200
+    inter_pod: 100
+
+  # Per-tier base latency (us)
+  latency_us:
+    intra_node: 1.0
+    intra_rack: 5.0
+    intra_pod: 20.0
+    inter_pod: 50.0

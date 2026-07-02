@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MegaTrainSim Dashboard</title>
+  <style>
+    :root {
+      --bg: #0e1116; --panel: #161b22; --text: #e6edf3;
+      --muted: #7d8590; --accent: #58a6ff; --ok: #3fb950;
+      --warn: #d29922; --err: #f85149; --border: #30363d;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font: 13px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      background: var(--bg); color: var(--text);
+    }
+    header {
+      padding: 16px 24px; border-bottom: 1px solid var(--border);
+      background: var(--panel); display: flex; align-items: center; justify-content: space-between;
+    }
+    header h1 { margin: 0; font-size: 16px; font-weight: 600; letter-spacing: .3px; }
+    header .sub { color: var(--muted); font-size: 12px; }
+    main { padding: 16px 24px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 8px;
+      padding: 14px 16px;
+    }
+    .card h3 { margin: 0 0 8px 0; font-size: 11px; font-weight: 500; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
+    .metric { font-size: 22px; font-weight: 600; }
+    .metric.small { font-size: 15px; }
+    .dim { color: var(--muted); font-size: 12px; }
+    .full { grid-column: 1 / -1; }
+    .span2 { grid-column: span 2; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { padding: 6px 8px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 500; font-size: 11px; text-transform: uppercase; letter-spacing: .4px; }
+    tr:hover td { background: rgba(88, 166, 255, 0.04); }
+    .tag { display: inline-block; padding: 1px 7px; border-radius: 10px; font-size: 11px; font-weight: 500; }
+    .tag.running { background: rgba(63, 185, 80, 0.15); color: var(--ok); }
+    .tag.queued  { background: rgba(210, 153, 34, 0.15); color: var(--warn); }
+    .tag.failed  { background: rgba(248, 81, 73, 0.15); color: var(--err); }
+    .tag.done    { background: rgba(88, 166, 255, 0.15); color: var(--accent); }
+    .bar { height: 8px; background: #21262d; border-radius: 4px; overflow: hidden; }
+    .bar > div { height: 100%; background: var(--accent); }
+    .bar > div.warn { background: var(--warn); }
+    .bar > div.err  { background: var(--err); }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    #topology { height: 300px; background:
+      radial-gradient(circle at 20% 30%, rgba(88,166,255,.06) 0, transparent 50%),
+      radial-gradient(circle at 80% 70%, rgba(63,185,80,.05) 0, transparent 50%),
+      var(--panel);
+      border-radius: 8px; position: relative; overflow: hidden;
+    }
+    svg { width: 100%; height: 100%; }
+    .actions { display: flex; gap: 8px; }
+    .btn {
+      padding: 6px 12px; border-radius: 6px; border: 1px solid var(--border);
+      background: #21262d; color: var(--text); cursor: pointer; font-size: 12px;
+    }
+    .btn:hover { border-color: var(--accent); }
+    .btn.primary { background: var(--accent); color: #0b0e13; border-color: var(--accent); font-weight: 600; }
+    footer { color: var(--muted); font-size: 11px; padding: 12px 24px; text-align: center; border-top: 1px solid var(--border); }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>MegaTrainSim <span style="color:var(--muted);font-weight:400">· 50k GPU cluster scheduler simulator</span></h1>
+      <div class="sub">Topology-aware gang-scheduling + communication cost + failure injection</div>
+    </div>
+    <div class="actions">
+      <button class="btn" onclick="reload()">Refresh</button>
+      <button class="btn primary" onclick="run()">Run Experiment</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="card">
+      <h3>Cluster Size</h3>
+      <div class="metric" id="gpu-total">—</div>
+      <div class="dim">GPUs / NPUs</div>
+    </div>
+    <div class="card">
+      <h3>Allocation Rate</h3>
+      <div class="metric" id="gpu-alloc">—</div>
+      <div class="bar"><div id="gpu-alloc-bar" style="width:0%"></div></div>
+    </div>
+    <div class="card">
+      <h3>Running Jobs</h3>
+      <div class="metric" id="running">—</div>
+      <div class="dim">admitted &amp; executing</div>
+    </div>
+    <div class="card">
+      <h3>Active Faults</h3>
+      <div class="metric" id="faults">—</div>
+      <div class="dim">concurrent failures</div>
+    </div>
+
+    <div class="card span2">
+      <h3>Job Queue (last 25)</h3>
+      <table>
+        <thead><tr><th>Job</th><th>Type</th><th>Size</th><th>Arrival</th><th>Phase</th><th>Step (s)</th><th>MFU</th></tr></thead>
+        <tbody id="jobs-tbody"><tr><td colspan="7" class="dim">Loading...</td></tr></tbody>
+      </table>
+    </div>
+
+    <div class="card span2">
+      <h3>Scheduler Comparison</h3>
+      <table>
+        <thead><tr><th>Scheduler</th><th>Admitted</th><th>Rejected</th><th>Avg JCT</th><th>Avg Step</th><th>Avg MFU</th></tr></thead>
+        <tbody id="sched-tbody"><tr><td colspan="6" class="dim">Run an experiment to populate this table.</td></tr></tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h3>Network Topology Heatmap</h3>
+      <div id="topology"></div>
+      <div class="dim" style="margin-top:6px">Pod × Rack · color = utilization</div>
+    </div>
+
+    <div class="card">
+      <h3>Bandwidth Tiers</h3>
+      <div id="tiers"></div>
+    </div>
+
+    <div class="card full">
+      <h3>Decision Explanations <span class="dim" style="font-weight:400">(very-plus: why the scheduler placed each job here)</span></h3>
+      <div id="explanations" class="dim" style="white-space:pre-wrap">No placements yet. Run an experiment.</div>
+    </div>
+  </main>
+
+  <footer>MegaTrainSim · python + FastAPI · topology-aware, communication-aware, failure-aware gang scheduling for 50k GPU training clusters.</footer>
+
+<script>
+async function api(path, opts) {
+  const r = await fetch('/api' + path, opts);
+  return r.json();
+}
+function pct(x, d = 0) { return (x * 100).toFixed(d) + '%'; }
+function sec(x, d = 2) { return Number(x || 0).toFixed(d) + 's'; }
+
+async function reload() {
+  try {
+    const c = await api('/cluster/summary');
+    document.getElementById('gpu-total').textContent = Number(c.total || 0).toLocaleString();
+    const allocRate = c.gpu_allocation_rate ?? (c.allocated / Math.max(c.total, 1));
+    document.getElementById('gpu-alloc').textContent = pct(allocRate, 1);
+    document.getElementById('gpu-alloc-bar').style.width = pct(allocRate, 0);
+    document.getElementById('running').textContent = c.job_running ?? 0;
+    document.getElementById('faults').textContent = c.fault_count ?? 0;
+  } catch(e) { /* ignore */ }
+
+  try {
+    const cmp = await api('/schedulers/compare');
+    const tbody = document.getElementById('sched-tbody');
+    tbody.innerHTML = '';
+    for (const [name, m] of Object.entries(cmp)) {
+      const r = document.createElement('tr');
+      r.innerHTML = `<td><b>${name}</b></td><td>${(m.sched_admitted ?? 0)}</td><td>${(m.sched_rejected ?? 0)}</td><td>${sec(m.job_jct_mean)}</td><td>${sec(m.job_step_mean, 3)}</td><td>${pct(m.job_mfu_mean, 1)}</td>`;
+      tbody.appendChild(r);
+    }
+  } catch(e) { /* ignore */ }
+
+  try {
+    const rep = await api('/report');
+    const txt = rep.text || '';
+    // parse report into sections for jobs + explanations
+    const jobsTbody = document.getElementById('jobs-tbody');
+    const lines = txt.split('\n');
+    // Simple extraction: pick "cluster" / "job" fields and show them
+    let jobsHTML = '';
+    let explanations = '';
+    // Pull jobs + step metrics from the step API response (if exposed); fallback:
+    jobsHTML = `<tr><td colspan="7" class="dim">Run a full experiment via <code>python experiments/compare_schedulers.py</code>.</td></tr>`;
+    jobsTbody.innerHTML = jobsHTML;
+    document.getElementById('explanations').textContent = txt.substring(0, 2000) + (txt.length > 2000 ? '\n...' : '');
+  } catch(e) { /* ignore */ }
+}
+
+async function run() {
+  document.getElementById('faults').textContent = '…';
+  await api('/experiment/run', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ n_jobs: 50, duration_sec: 3600, schedulers: ['fifo', 'best_fit', 'topology_aware', 'communication_aware', 'failure_aware'] })
+  });
+  reload();
+}
+
+/* Topology heatmap (SVG): 10 × 50 = 500 cells */
+(function drawTopo() {
+  const W = 520, H = 220;
+  const pods = 10, racks = 50;
+  const cw = W / racks, rh = H / pods;
+  let svg = `<svg viewBox="0 0 ${W} ${H}">`;
+  for (let p = 0; p < pods; p++) {
+    for (let r = 0; r < racks; r++) {
+      const u = Math.random();  // placeholder — wired by live data later
+      const c = `hsl(${200 - u * 200}, 80%, ${20 + u * 40}%)`;
+      svg += `<rect x="${r * cw}" y="${p * rh}" width="${cw - 1}" height="${rh - 1}" fill="${c}" opacity="0.85"><title>pod-${p}/rack-${r}</title></rect>`;
+    }
+  }
+  svg += `</svg>`;
+  document.getElementById('topology').innerHTML = svg;
+})();
+
+const tiers = [
+  { name: 'intra_node', label: 'NVLink/NVSwitch', base: 900 },
+  { name: 'intra_rack', label: 'ToR NIC', base: 400 },
+  { name: 'intra_pod', label: 'Pod fabric', base: 200 },
+  { name: 'inter_pod', label: 'Spine', base: 100 },
+];
+(function drawTiers() {
+  let html = '<table style="width:100%">';
+  for (const t of tiers) {
+    const u = Math.random() * 0.9;
+    const col = u > 0.7 ? 'err' : u > 0.5 ? 'warn' : '';
+    html += `<tr><td>${t.label}</td><td style="text-align:right;color:var(--muted)">${t.base} GB/s</td><td style="width:120px"><div class="bar"><div class="${col}" style="width:${pct(u, 0)}"></div></div></td></tr>`;
+  }
+  html += '</table>';
+  document.getElementById('tiers').innerHTML = html;
+})();
+
+reload();
+setInterval(reload, 30_000);
+</script>
+</body>
+</html>

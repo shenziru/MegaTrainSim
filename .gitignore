@@ -1,0 +1,64 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+.eggs/
+build/
+dist/
+*.egg
+
+# Virtual envs
+.venv/
+venv/
+env/
+
+# Test / tooling
+.pytest_cache/
+.mypy_cache/
+.r coverage
+htmlcov/
+.tox/
+.nox/
+
+# Jupyter
+.ipynb_checkpoints
+*.ipynb
+
+# Type check / lint
+.pytype/
+.pyre/
+
+# OS
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Project-local runtime artifacts (regenerable)
+# outputs/report.json  -> 保留，作为示例报告提交
+# outputs/dashboard/index.html  -> 保留
+/cache/
+data/
+logs/
+*.log
+*.sqlite
+*.duckdb
+.venv
+
+# Claude Code local config (contains allowlist, may include machine paths)
+.claude/
+
+# Secrets / local
+.env
+.env.*
+*.local.yaml
+secrets/
