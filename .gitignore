@@ -62,3 +62,4 @@ logs/
 .env.*
 *.local.yaml
 secrets/
+design.md

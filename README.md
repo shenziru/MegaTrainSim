@@ -228,6 +228,6 @@ Dashboard 展示：
 
 ---
 
-## 八、面试叙述
+## 八、工作叙述
 
 > 这个项目模拟 5 万卡 GPU/NPU 集群的调度，核心难点不是 bin-packing，而是把强通信作业放到合适的拓扑里，并在故障/拥塞/碎片化下维持训练效率。我做了事件驱动仿真，把拓扑 (Pod/Rack/Node/GPU)、作业 (Dense/MoE/LongContext/Inference)、通信 (AllReduce/All-to-All w/ skew)、故障 (4 类)、调度 (5 种策略含 K8s plugin 接口) 统一起来，用来评估调度策略对 MFU、JCT、p99 step time 和跨 Pod 流量的影响。
